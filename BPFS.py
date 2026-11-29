@@ -575,18 +575,15 @@ n, m = map(int, input().split())
 A, B, C, D = map(int, input().split())
 # 变索引
 A, B, C, D = A-1, B-1, C-1, D-1
-
 mp = []
 for i in range(n):
     # 字符地图
     mp.append(list(input()))
-
 inf = 10**9
 # 大数字预设
 dir = [(0, 1), (0, -1), (-1, 0), (1, 0)]
 dis1 = [[inf]*m for _ in range(n)]
 dis2 = [[inf]*m for _ in range(n)]
-
 def bfs(x, y, dis):
     q = deque()
     q.append([x, y]) # 将起点加入队列
@@ -599,7 +596,6 @@ def bfs(x, y, dis):
                 if dis[nx][ny] > dis[x][y] + 1:
                     dis[nx][ny] = dis[x][y] + 1
                     q.append([nx, ny]) # 加入队列中，以便遍历
-
 bfs(A, B, dis1)
 bfs(C, D, dis2)
 res = inf
@@ -656,7 +652,7 @@ while ii < len(data):
 
 
 # 串门: BFS两次求树直径
-def main():
+def solve():
     data = sys.stdin.read().split()
     if not data:
         return
@@ -694,6 +690,51 @@ def main():
 # ==========================================================================
 # ================================= DFS ====================================
 # ==========================================================================
+# DFS: 飞机降落问题
+def solve():
+    input_data = sys.stdin.read().split()
+    idx = 0
+    Tc = int(input_data[idx]); idx += 1
+    out = []
+    for _ in range(Tc):
+        N = int(input_data[idx]); idx += 1
+        T = [0] * N
+        D = [0] * N
+        L = [0] * N
+        for i in range(N):
+            T[i] = int(input_data[idx])
+            D[i] = int(input_data[idx + 1])
+            L[i] = int(input_data[idx + 2])
+            idx += 3
+        visited = [False] * N
+        ok = False
+        def dfs(done, cur):
+            nonlocal ok
+            if ok:
+                return
+            if done == N:
+                ok = True
+                return
+            for i in range(N):
+                if visited[i]:
+                    continue
+                start = cur if cur > T[i] else T[i]   # max(cur, T_i)
+                if start > T[i] + D[i]:               # 超过最晚开始时刻
+                    continue
+                visited[i] = True
+                dfs(done + 1, start + L[i])
+                visited[i] = False
+                if ok:
+                    return
+
+        dfs(0, 0)
+        out.append("YES" if ok else "NO")
+
+    sys.stdout.write("\n".join(out))
+
+if __name__ == "__main__":
+    solve()
+
 # DFS: 海岛淹没问题
 def islands_sink():
     input = sys.stdin.readline
@@ -772,10 +813,8 @@ def main():
         color[idx] = used
         dfs(idx+1, used+1)
         color[idx] = -1
-
     dfs(0, 0)
     print(best[0])
-
 if __name__ == "__main__":
     main()
      
