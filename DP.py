@@ -626,3 +626,53 @@ for x in range(limit, 0, -1):
         ans = x
         break
 print(ans)
+
+# DP: 波动数列
+n, s, a, b = map(int, input().split())
+# 按01背包考虑
+MOD = int(1e8 + 7)
+half = (n-1) * n // 2
+M = (s + b * half) % n
+# M = (s + b·Σw) mod n. 01重量 => wi = n - i
+# nx = s + b·Σw − (a+b)·T，x 整数要求 (a+b)T ≡ s + b·Σw (mod n)，右边即 M
+dp = [0] * n
+# dp[j] = 选完若干物品后，总重量 ≡ j (mod n) 的方案数
+dp[0] = 1
+for w in range(1, n):
+    # 将权重w看成01背包的物品.不选等同-b,选等同+a
+    # 权重w递增一次遍历,ndp继承原来"不选w"的方案
+    ndp = dp[:]
+    for j in range(n):
+        # 用副本实现环的遍历(这里一般01的倒序遍历失效)
+        if dp[j]:
+            ndp[(j+w) % n] = (ndp[(j+w) % n] + dp[j]) % MOD
+    dp = ndp
+    # 读旧写新
+ans = 0
+for T in range(n):
+    if ((a+b) * T - M) % n == 0:
+        # 累加求方案数
+        ans = (ans + dp[T]) % MOD
+print(ans)
+
+# 首先先把这种数列的和进行符号化。
+# 设数列首项为x，并且第i项是在第i-1项基础上加y[i]，y[i] in {a, -b}
+
+# 则数列的和s = x + (x + y[1]) + (x + y[1] + y[2]) +...+ (x + y[1] + y[2] +...+ y[n-1])
+# 合并后：s = nx + (n - 1)y[1] + (n - 2)y[2] + ... + y[n-1]
+# 两边同时对n取模：s % n = (-y[1] -2y[2] - ... - (n-1)y[n-1]) % n
+# 同时取负：(-s) % n = (y[1] + 2y[2] + ... + (n-1)y[n-1]) % n
+
+# 因此我们可以用f[i][j] 表示考虑y[1] 到 y[i]，且和模n等于j的所有方案数。显然f[0][0] = 1。
+# 心得：有时候取模是一个化繁为简的操作 。
+f = [0] * n
+f[0] = 1
+for i in range(1, n):
+    nf = [0] * n
+    ai = (a * i) % n
+    bi = (b * i) % n
+    for k in range(n):
+        nf[k] = (f[(k - ai) % n] + f[(k + bi) % n]) % MOD
+    f = nf
+
+print(f[(-s) % n])
