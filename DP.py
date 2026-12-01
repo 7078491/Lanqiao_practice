@@ -533,32 +533,6 @@ for pwd in passwords:
 print(total)
 # 密文搜索       
 
-# 查找含有最多k个字符的最长子串,返回长度
-def find_longest_str():
-    s0 = input()
-    k = int(input())
-    length = 0
-    # length记录目标子串长度
-    n = len(s0)
-    if k >= n:
-        print(n)
-        return
-    elif k <= 0:
-        print(0)
-        return
-    else:
-        for i in range(n):
-            seen = set()
-            # seen统计已经记录的不同字符数
-            for j in range(i, n):
-                seen.add(s0[j])
-                if len(seen) > k:
-                    break
-                cur_len = j - i + 1
-                if cur_len > length:
-                    length = cur_len
-        print(length)
-
 # 最大股票利润问题
 n = int(input())
 a = list(map(int, input().split()))
@@ -583,14 +557,18 @@ dp = [[INF] * (m + 1) for _ in range(n + 1)]
 # dp[i][j]: 用 S 的前 i 个字符（s[0..i-1]）
 # 让 T 的前 j 个字符（t[0..j-1]）成为其子序列，所需的最少修改次数。
 for i in range(n+1):
-    # 每行初始化
+    # 每行初始化,空串t = 0，无需改动
     dp[i][0] = 0
 for i in range(1, n + 1):
     for j in range(1, m + 1):
+        # s[i-1](第i个)不参与匹配t的前 j 个字符
+        # 只有当i-1更大时才更新.
         if i - 1 >= j:
             dp[i][j] = dp[i-1][j]
         cost = 0 if s[i-1] == t[j-1] else 1
+        # 如果相同，不增加费用
         if dp[i-1][j-1] + cost < dp[i][j]:
+            # 更新找最小
             dp[i][j] = dp[i-1][j-1] + cost
 print(dp[n][m])
 
@@ -625,3 +603,26 @@ def watch_bfs(n, k):
     return ans
 
 print(watch_bfs(n, k))
+
+# dp: 买不到的数
+a, b = map(int, input().split())
+# ans = a * b - a - b
+# 斐蜀定理公式法(假设a,b互质)
+limit = a * b
+# 只要是大于limit就可以被枚举到
+can = [False] * (limit + 1)
+can[0] = True
+for x in range(limit + 1):
+    if can[x]:
+        # 顺序递推标记可取得的数
+        if x + a <= limit: 
+            can[x + a] = True
+        if x + b <= limit: 
+            can[x + b] = True
+ans = 0
+for x in range(limit, 0, -1):
+    # 逆序找最大的不可取得数
+    if not can[x]:
+        ans = x
+        break
+print(ans)
