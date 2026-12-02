@@ -674,5 +674,68 @@ for i in range(1, n):
     for k in range(n):
         nf[k] = (f[(k - ai) % n] + f[(k + bi) % n]) % MOD
     f = nf
-
 print(f[(-s) % n])
+
+# DP: 子串
+MOD = 10**9 + 7
+
+def solve():
+    input_data = sys.stdin.read().split()
+    n, m, K = int(input_data[0]), int(input_data[1]), int(input_data[2])
+    A = input_data[3]   # 长度 n
+    B = input_data[4]   # 长度 m
+
+    # 为方便 1-indexed 访问，前面加占位符
+    A = " " + A   # A[1..n]
+    B = " " + B   # B[1..m]
+
+    # f[j][t]: 当前层（考虑 A 前 i 个字符），使用 A[i] 匹配 B 前 j 个字符、取 t 段的方案数
+    # g[j][t]: 上一层（考虑 A 前 i-1 个字符）匹配 B 前 j 个字符、取 t 段的总方案数
+    # 我们用 pre_f, pre_g 保存上一层，cur_f, cur_g 计算当前层
+    pre_f = [[0] * (K + 1) for _ in range(m + 1)]
+    pre_g = [[0] * (K + 1) for _ in range(m + 1)]
+    cur_f = [[0] * (K + 1) for _ in range(m + 1)]
+    cur_g = [[0] * (K + 1) for _ in range(m + 1)]
+
+    # 边界：匹配空串、取 0 段，方案数为 1（对任意前缀长度都成立）
+    pre_g[0][0] = 1
+
+    for i in range(1, n + 1):
+        # 清空当前层 f（g 会被逐项重新计算）
+        for j in range(m + 1):
+            for t in range(K + 1):
+                cur_f[j][t] = 0
+                cur_g[j][t] = 0
+
+        # 匹配空串、取 0 段始终是 1 种方案（即"不用 A[i]"）
+        cur_g[0][0] = 1
+
+        ai = A[i]
+        for j in range(1, m + 1):
+            if ai == B[j]:
+                # 只需在字符相等时更新 f，否则 f 保持 0
+                # pre_f[j-1], pre_g[j-1] 是上一层(i-1)的值
+                pf_row = pre_f[j - 1]
+                pg_row = pre_g[j - 1]
+                cf_row = cur_f[j]
+                # t 从 1 开始（t=0 时 f 无意义）
+                for t in range(1, K + 1):
+                    cf_row[t] = (pf_row[t] + pg_row[t - 1]) % MOD
+
+            # g[j][t] = 上一层 g[j][t]（不用 A[i]） + 当前层 f[j][t]（用 A[i]）
+            pg_j = pre_g[j]
+            cf_j = cur_f[j]
+            cg_j = cur_g[j]
+            for t in range(1, K + 1):
+                cg_j[t] = (pg_j[t] + cf_j[t]) % MOD
+
+        # 交换层：当前层变成"上一层"
+        pre_f, cur_f = cur_f, pre_f
+        pre_g, cur_g = cur_g, pre_g
+
+    # 最终答案：考虑 A 全部字符、匹配 B 全部、取 K 段的总方案
+    print(pre_g[m][K] % MOD)
+
+
+if __name__ == "__main__":
+    solve()
