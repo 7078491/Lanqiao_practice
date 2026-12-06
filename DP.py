@@ -678,8 +678,7 @@ print(f[(-s) % n])
 
 # DP: 子串
 MOD = 10**9 + 7
-
-def solve():
+def sin_strs():
     input_data = sys.stdin.read().split()
     n, m, K = int(input_data[0]), int(input_data[1]), int(input_data[2])
     A = input_data[3]   # 长度 n
@@ -737,5 +736,21 @@ def solve():
     print(pre_g[m][K] % MOD)
 
 
-if __name__ == "__main__":
-    solve()
+# dp: 有奖问答
+ans = 0
+dp = [[0] * 10 for _ in range(31)]
+# dp[i][j] 表示第 i 题，得10j分的方案数
+dp[0][0] = 1
+# 题数从1到30,0答0分只有一种情况
+for i in range(1, 31):
+    for j in range(0, 10):
+        # j == 10 得分 100 停止.
+        if j != 0:
+            dp[i][j] = dp[i-1][j-1]
+        else:
+            for p in range(0, 10):
+                dp[i][0] += dp[i-1][p]
+for i in range(0, 31):
+    # 单独看得分70的方案数累加
+    ans += dp[i][7]
+print(ans)
