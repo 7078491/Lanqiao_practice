@@ -1,6 +1,23 @@
 """差分与前缀和"""
 
 # =================== 前缀和 ==========================
+# 模拟,前缀和: 其他元素乘积
+# ans[i] = pre_mul[i-1] * suf_mul[i+1] (前后缀积
+def pre_suf_mul():
+    n = int(input())
+    An = [0] +list(map(int, input().split()))
+    ans = [0] * (n+1)
+    pre_mul = [1] * (n+2)
+    suf_mul = [1] * (n+2)
+    # 前缀积, 后缀积
+    for i in range(1, n+1):
+        pre_mul[i] = pre_mul[i-1] * An[i]
+    for i in range(n, 0, -1):
+        suf_mul[i] = suf_mul[i+1] * An[i]
+    for i in range(1, n+1):
+        ans[i] = pre_mul[i-1] * suf_mul[i+1]
+    print(*ans[1:n+1])    
+
 # 前缀和: 树木维护
 n, m = map(int, input().split())
 # 树有n棵 查询m个
