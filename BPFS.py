@@ -3,8 +3,8 @@
 import sys
 from collections import deque
 # 一维青蛙跳杯问题BFS
-s1 = input().strip()
-s2 = input().strip()
+s1 = input().rstrip('\n')
+s2 = input().rstrip('\n')
 # 算出从s1变成s2需要步数
 # *空 W白 B黑
 # 青蛙可选：到相邻3个内的空杯子 
@@ -52,11 +52,9 @@ print(frog_bfs(s1, s2))
 s1 = input().rstrip('\n')
 s2 = input().rstrip('\n')
 s0 = s1 + s2
-def ab_bfs(start):
+def abcard_bfs(start, rows = 2, cols = 3):
     q = deque([(start, 0)])
     visited = {start}
-    rows = 2
-    cols = 3
     a = start.index('A')
     b = start.index('B')
     dirs = ((-1,0), (1,0), (0,-1), (0,1))
@@ -83,11 +81,10 @@ def ab_bfs(start):
                 visited.add(ns)
                 q.append((ns, d+1))
     return -1
-print(ab_bfs(s0))
+print(abcard_bfs(s0))
 
 # 胖子走迷宫
 from collections import deque
-
 n,k = map(int,input().split())
 s = [list(input()) for i in range(n)]
 q = deque([(2,2,2,0)])
@@ -245,6 +242,71 @@ def grass_bfs(land, k, m, n):
 land = grass_bfs(land, k, m, n)
 for i in range(n):
     print(land[i*m:(i+1)*m])
+
+# BFS: 字典序迷宫
+# D下 < L左 < R右 < U上
+from collections import deque
+maze_str = """01010101001011001001010110010110100100001000101010
+00001000100000101010010000100000001001100110100101
+01111011010010001000001101001011100011000000010000
+01000000001010100011010000101000001010101011001011
+00011111000000101000010010100010100000101100000000
+11001000110101000010101100011010011010101011110111
+00011011010101001001001010000001000101001110000000
+10100000101000100110101010111110011000010000111010
+00111000001010100001100010000001000101001100001001
+11000110100001110010001001010101010101010001101000
+00010000100100000101001010101110100010101010000101
+11100100101001001000010000010101010100100100010100
+00000010000000101011001111010001100000101010100011
+10101010011100001000011000010110011110110100001000
+10101010100001101010100101000010100000111011101001
+10000000101100010000101100101101001011100000000100
+10101001000000010100100001000100000100011110101001
+00101001010101101001010100011010101101110000110101
+11001010000100001100000010100101000001000111000010
+00001000110000110101101000000100101001001000011101
+10100101000101000000001110110010110101101010100001
+00101000010000110101010000100010001001000100010101
+10100001000110010001000010101001010101011111010010
+00000100101000000110010100101001000001000000000010
+11010000001001110111001001000011101001011011101000
+00000110100010001000100000001000011101000000110011
+10101000101000100010001111100010101001010000001000
+10000010100101001010110000000100101010001011101000
+00111100001000010000000110111000000001000000001011
+10000001100111010111010001000110111010101101111000"""
+
+# 将字符串分割成列表，每行作为一个字符串元素，这就形成了二维地图
+maze = maze_str.splitlines() 
+
+def maze_bfs(maze):
+    rows = len(maze)
+    cols = len(maze[0])
+    dirs = [
+    (1,  0, 'D'),   # 下
+    (0, -1, 'L'),  # 左
+    (0,  1, 'R'),   # 右
+    (-1, 0, 'U')   # 上
+]
+    visited = {(0, 0)}
+    q = deque()
+    q.append((0, 0, ""))
+    # 目标：优先少步数，然后小字典序
+    while q:
+        x, y, path = q.popleft()
+        if x == rows-1 and y == cols-1:
+            return path
+        for dx, dy, dr in dirs:
+            nx, ny = x+dx, y+dy
+            if (0 <= nx < rows and 0 <= ny < cols):
+                if maze[nx][ny] == '0':
+                    if (nx, ny) not in visited:
+                        visited.add((nx, ny))
+                        q.append((nx, ny, path + dr))
+    return ""
+
+print(maze_bfs(maze))
 
 # BFS: 迷宫陷阱
 n, K = map(int, input().split())
@@ -609,6 +671,45 @@ if res == inf:
     print(-1)
 else:
     print(res)
+    
+# 多源BFS: 警察局问题
+n, k = map(int, input().split())
+Pn = list(map(int, input().split()))
+# 为了保留最少的边，按距离从警局向外扩展
+#     将所有的警察局入队，标记它们已访问。
+#     开始 BFS，每次取出一个点 uu，向相邻的未访问点 vv 扩展。
+#     关键规则：如果点 vv 未被访问，我们就把它标记为访问，并且保留 uu 和 vv 之间的这条边（相当于 vv 认了 uu 做爹，连向了警察局）。
+#     BFS 结束后，被保留的边就是我们需要的“最少保留边”。
+#     答案 = n−1−保留的边数n−1−保留的边数。
+from collections import deque
+# 无向图邻接表
+adj = [[] for _ in range(n + 1)]
+for i in range(n-1):
+    u, v = map(int, input().split())
+    adj[v].append(u)
+    adj[u].append(v)
+def police_bfs(Pn):
+    q = deque()
+    visited = [False] * (n + 1)
+    # 列表记录访问情况.
+    for p in Pn:
+        q.append(p)
+        visited[p] = True
+    edges_kept = 0
+    while q:
+        u = q.popleft()
+        # 遍历当前城邻居
+        for v in adj[u]:
+            if not visited[v]:
+                # 未访问标记，同时此边需要保留.新节点入队.
+                visited[v] = True
+                edges_kept += 1
+                q.append(v)
+    # 剔除不必要的边.
+    ans = n - 1 - edges_kept
+    return ans
+print(police_bfs(Pn))
+
 # ===================分界线==================================
 import sys
 input = sys.stdin.read
@@ -691,7 +792,7 @@ def solve():
 # ================================= DFS ====================================
 # ==========================================================================
 # DFS: 飞机降落问题
-def solve():
+def planes_land():
     input_data = sys.stdin.read().split()
     idx = 0
     Tc = int(input_data[idx]); idx += 1
@@ -726,14 +827,10 @@ def solve():
                 visited[i] = False
                 if ok:
                     return
-
         dfs(0, 0)
         out.append("YES" if ok else "NO")
 
     sys.stdout.write("\n".join(out))
-
-if __name__ == "__main__":
-    solve()
 
 # DFS: 海岛淹没问题
 def islands_sink():
@@ -791,7 +888,8 @@ def main():
                 conflict[i][j] = True
     # 最小着色：DFS 回溯，color[i] = 第几队
     color = [-1] * n
-    best = [n]   # 上界：每人一队
+    best = [n]   
+    # 上界：每人一队
     def dfs(idx, used):
         if used >= best[0]:        # 剪枝
             return
@@ -826,7 +924,7 @@ def Energ_dfs():
     # 对于第i名, 先向右打到第n个
     # 然后继续从1开始打到i-1
     maxe = max(Energ)
-    # 先算一个最大值，大于最大直接跳出循环实现剪枝
+    # 先算一个最大值，大于最大直接剪枝
     for i in range(n):
         e = Energ[i]
         ok = True
@@ -850,27 +948,6 @@ for i in range(n):
     print(states[i])
 
 # DFS: AnotherEightPuzzle
-t = int(input())
-cases = []
-for _ in range(t):
-    case = list(map(int, input().split()))
-    cases.append(case)
-
-def check(cases):
-    ok = False
-    multi = True
-    # 标记通过或多解情况
-    for i in range(t):
-        case = cases[i]
-        
-    
-        if not ok:
-            print(f"Case {i}: No answer")
-        if multi:
-            print(f"Case {i}: Not unique")
-
-
-
 def solve_case(init):
     adj = [
         [1, 2, 3],             # A=0
@@ -910,7 +987,6 @@ def solve_case(init):
             solutions.append(pos[:])     # 找到一个解
             return
         idx = empty[k]
-        
         # 尝试所有未用数字
         for v in range(1, 9):
             if used[v]:
@@ -938,7 +1014,6 @@ def solve_case(init):
     else:
         return ' '.join(map(str, solutions[0]))
 
-
 def main():
     data = sys.stdin.buffer.read().split()
     if not data:
@@ -955,5 +1030,102 @@ def main():
 
     sys.stdout.write('\n'.join(out) + '\n')
 
-if __name__ == "__main__":
-    main()
+    
+# DFS剪枝: 01游戏
+n = int(input())
+map = [list(input()) for _ in range(n)]
+def check(x, y):
+    # 检查行列唯一
+    if y == n and x >= 1:
+        a = map[x]
+        for i in range(x):
+            for j in range(n):
+                if map[i][j] != a[j]:
+                    break
+            else:
+                return False
+    if x == n - 1 and y > 1:
+        for j in range(y - 1):
+            for i in range(n):
+                if map[i][j] != map[i][y - 1]:
+                    break
+            else:
+                return False
+    return True
+
+def check2(x, y):
+    # 检查行列没有连续3个位置相同
+    if y - 3 >= 0 and map[x][y - 1] == map[x][y - 2] == map[x][y - 3]:
+        return False
+    if x - 2 >= 0 and y > 0 and map[x][y - 1] == map[x - 1][y - 1] == map[x - 2][y - 1]:
+        return False
+    return True
+
+def check3(x, y):
+    # 检测行列0,1各一半
+    if map[x].count('1') > n // 2:
+        return False
+    if map[x].count('0') > n // 2:
+        return False
+    if y > 0:
+        cnt0, cnt1 = 0, 0
+        for i in range(n):
+            if map[i][y - 1] == '0':
+                cnt0 += 1
+            if map[i][y - 1] == '1':
+                cnt1 += 1
+        if cnt0 > n // 2 or cnt1 > n // 2:
+            return False
+    return True
+
+def dfs(x, y):
+    # 检查是否三个基本条件均满足
+    if not check(x, y):
+        return
+    if not check2(x, y):
+        return
+    if not check3(x, y):
+        return
+    if y == n:
+        # 边界处理: 换行或者直接输出答案
+        if x < n - 1:
+            # 一行结束递归继续
+            dfs(x + 1, 0)
+            return
+        else: 
+            # 最后一个位置完成,下面打印结果
+            for i in range(n):
+                for j in range(n):
+                    print(map[i][j], end='')
+                print()
+            return
+    if map[x][y] == '_':
+        map[x][y] = '0'
+        dfs(x, y + 1)
+        map[x][y] = '1'
+        dfs(x, y + 1)
+        map[x][y] = '_'
+    else:
+        dfs(x, y + 1)
+dfs(0, 0)
+
+# 有奖问答: dfs暴力搜索,70%通过率
+import sys 
+sys.setrecursionlimit(10**8)
+ans = 0
+def dfs(x, score, k):
+    global ans
+    if k == 0:
+        score = 0
+    else:
+        score += 10
+        if score == 100:
+            return
+        if score == 70:
+            ans += 1
+        if x == 30:
+            return
+    dfs(x + 1, score, 0)
+    dfs(x + 1, score, 1)
+dfs(0, 0, 0)
+print(ans)
