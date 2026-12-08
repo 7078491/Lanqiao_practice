@@ -1,8 +1,8 @@
 """差分与前缀和"""
-
+import sys
 # =================== 前缀和 ==========================
 # 模拟,前缀和: 其他元素乘积
-# ans[i] = pre_mul[i-1] * suf_mul[i+1] (前后缀积
+# ans[i] = pre_mul[i-1] * suf_mul[i+1]前后缀积
 def pre_suf_mul():
     n = int(input())
     An = [0] +list(map(int, input().split()))
@@ -53,6 +53,56 @@ for i in range(len(region)):
     cost = (R - L + 1) * c
     ans += cost
 print(ans)
+
+# 二维前缀和: 领地选择
+import sys
+def solve():
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return
+    n, m, c = map(int, input_data[:3])
+    Anxm = [[0] * (m + 1) for _ in range(n + 1)]
+    idx = 3
+    for i in range(1, n + 1):
+        # 提取行引用，减少 Anxm[i][j] 这样的二次索引查找
+        row = Anxm[i]
+        prev_row = Anxm[i - 1]
+        for j in range(1, m + 1):
+            val = int(input_data[idx])
+            idx += 1
+            # 累加当前值并直接计算二维前缀和
+            row[j] = prev_row[j] + row[j - 1] - prev_row[j - 1] + val
+    Max = -10**18 # 使用足够小的整数
+    x, y = 0, 0
+    limit_x = n - c + 2
+    limit_y = m - c + 2
+    for x1 in range(1, limit_x):
+        x2 = x1 + c - 1
+        # 提取行引用到局部变量
+        row_x2 = Anxm[x2]
+        row_x1_1 = Anxm[x1 - 1]
+        for y1 in range(1, limit_y):
+            y2 = y1 + c - 1
+            # 直接提取四个角的值
+            v1 = row_x2[y2]
+            v2 = row_x1_1[y2]
+            v3 = row_x2[y1 - 1]
+            v4 = row_x1_1[y1 - 1]
+            ans = v1 - v2 - v3 + v4
+            if ans > Max:
+                Max = ans
+                x, y = x1, y1
+    # 输出首都左上角坐标
+    print(x, y)
+
+
+
+# 二维前缀和: 含有k个0的子方阵数
+n, m, k = map(int, input().split())
+# 找出nxm矩阵中恰好有k个0的子方阵数
+l = min(n, m)
+Anxm = [([0] + list(map(int, input().split())) for _ in range(n))]
+ans = 0
 
 # =================== 差分 ==========================
 # 差分典例: 重新排序
