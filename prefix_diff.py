@@ -148,7 +148,41 @@ l = min(n, m)
 Anxm = [([0] + list(map(int, input().split())) for _ in range(n))]
 ans = 0
 
+# 二维前缀和: ROG
+n, m = map(int, input().split())
+mod = 998244353
+Anxm = []
+for _ in range(n):
+    Anxm.append(list(input().strip()))
+preR = [[0] * (m+1) for _ in range(n+1)]
+# 二维前缀和: preR[i][j] = preR[i-1][j] + preR[i][j-1] - preR[i-1][j-1] + Anxm[i][j] 
+for i in range(n):
+    row = Anxm[i]
+    pi, pi1 = preR[i], preR[i + 1]
+    s = 0
+    for j in range(m):
+        if row[j] == 'R':
+            s += 1
+        pi1[j + 1] = pi[j + 1] + s
+g_row = [0] * (m + 1)
+ans = 0
+for i in range(n - 1, -1, -1):
+    # 倒序扫描
+    row = Anxm[i]
+    s = 0
+    for j in range(m - 1, -1, -1):
+        if row[j] == 'G':
+            s += 1
+        g_row[j] = s  
+        if row[j] == 'O':
+            r = preR[i + 1][j + 1]
+            ans = (ans + r * g_row[j]) % mod
+
+print(ans % mod)
+
 # =================== 差分 ==========================
+# 一维差分递推公式: diff[i] = An[i] - An[i-1]
+
 # 差分典例: 重新排序
 # 对m个查询统一处理. 用cnt[i]记录a[i]被查询次数
 # a[i]的贡献为 cnt[i] * a[i]. 
@@ -168,7 +202,7 @@ for _ in range(m):
     diff[R+1] -= 1
 cur = 0
 for i in range(1, n+1):
-    # 利用diff[...]还原cnt[],复杂度更低
+    # 利用diff[...]还原cnt[]
     cur += diff[i]
     cnt[i] = cur
     ans1 += An[i] * cur
@@ -235,3 +269,24 @@ while True:
     out.append(' '.join(str(An[i]) for i in range(1, n + 1)))
 
 print('\n'.join(out))
+
+# 二维差分递推公式: diff[i][j] = An[i][j] - An[i-1][j] - An[i][j-1] + An[i-1][j-1]
+
+# 二维差分: 棋盘 lanqiaoOJ 3533
+n, m = map(int, input().split())
+An = [[0] * (n+2) for _ in range(n+2)]
+diff = [[0] * (n+2) for _ in range(n+2)]
+def insert(x1, y1, x2, y2):
+    diff[x1][y1] += 1
+    diff[x1][y2+1] -= 1
+    diff[x2 + 1][y1] -= 1
+    diff[x2 + 1][y2 + 1] += 1 
+    # ps: 上面的加加减减全可以换成异或运算 ^= 
+for _ in range(m):
+    x1, y1, x2, y2 = map(int, input().split())
+    insert(x1, y1, x2, y2)
+for i in range(1, n+1):
+    for j in range(1, n+1):
+        An[i][j] = diff[i][j] + An[i-1][j] + An[i][j-1] - An[i-1][j-1]
+        print(An[i][j] & 1, end="")
+    print()
