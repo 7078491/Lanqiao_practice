@@ -95,7 +95,51 @@ def solve():
     # 输出首都左上角坐标
     print(x, y)
 
+# 二维前缀和+按位贡献: 234的和
+def count_digits(n, target):
+    """
+    计算 0 ~ n 中，数字 target 出现的总次数。
+    利用了类似二维前缀和的“分块容斥”思想。
+    """
+    if n <= 0:
+        return 0
+    total_cnt = 0
+    p = 1  
+    # 当前考察的数位：1(个位), 10(十位), 100(百位)...
+    while p <= n:
+        # 把数字拆分为三块：高位块、当前位、低位块
+        high = n // (p * 10)   # 高位
+        cur = (n // p) % 10    # 当前位
+        low = n % p            # 低位
+        # 核心容斥逻辑：
+        # 1. 高位整块贡献
+        if cur < target:
+            total_cnt += high * p
+        elif cur == target:
+            # 高位整块 + 低位零头 + 1（当前位本身）
+            total_cnt += high * p + low + 1
+        else:
+            # 高位整块 + 进位后的额外一整块
+            total_cnt += (high + 1) * p
+        p *= 10
+    return total_cnt
 
+def solve():
+    # 1. 读入 l 和 r（兼容空格和空行）
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return
+    l = int(input_data[0])
+    r = int(input_data[1])
+    total_sum = 0
+    targets = [2, 3, 4]
+    # 2. 遍历目标数字，利用容斥求区间贡献
+    for x in targets:
+        # 区间 [l, r] 内数字 x 的次数 = [0, r] 的次数 - [0, l-1] 的次数
+        times = count_digits(r, x) - count_digits(l - 1, x)
+        # 题目要求的是所有 2 的和、3 的和、4 的和，所以直接乘以 x
+        total_sum += times * x
+    print(total_sum)
 
 # 二维前缀和: 含有k个0的子方阵数
 n, m, k = map(int, input().split())
