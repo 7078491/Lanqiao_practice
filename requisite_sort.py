@@ -31,6 +31,32 @@ def bubble_sort(nums):
             break
     return nums
 
+# 受限冒泡排序, 判定可否将数组排成非严格递减(可以相等)
+n, m = map(int, input().split())
+An = list(map(int, input().split()))
+# 直接迭代 map 对象
+can_swap = [False] * (n - 1)
+for idx in map(int, input().split()):
+    if 1 <= idx < n:
+        can_swap[idx - 1] = True
+def bubble_sort():
+    swapped = True
+    while swapped:
+        swapped = False
+        for i in range(n - 1):
+            # 目标是升序，所以前面比后面大才交换
+            if An[i] > An[i + 1] and can_swap[i]:
+                An[i], An[i + 1] = An[i + 1], An[i]
+                swapped = True
+    # 检查是否完全非严格递增
+    for i in range(n - 1):
+        if An[i] > An[i + 1]:
+            print("NO")
+            return
+    print("YES")
+
+bubble_sort()
+
 # 插入排序
 # 取出无序元素加入有序队列
 def insertion_sort(nums):
@@ -52,6 +78,25 @@ def insertion_sort(nums):
         # 这里j+1是因为nums[j]刚好比key大,跳出了while循环
         # 所以j+1指向需要插入的位置
     return nums
+
+# 迭代: 希尔排序
+def shell_sort(nums):
+    def insertion_sort(gap, nums, n):
+        for i in range(gap, n):
+            key = nums[i]
+            j = i - gap
+            while j >= 0 and key < nums[j]:
+                nums[j + gap] = nums[j]
+                j -= gap
+            nums[j + gap] = key
+        return nums
+    
+    n = len(nums)
+    gap = n // 2
+    while gap > 0:
+        nums = insertion_sort(gap, nums, n)
+        gap //= 2
+    return nums 
 
 # 快速排序
 # 分治与双指针:将数组分成左右,使所有左边元素小于右边
