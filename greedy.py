@@ -54,47 +54,45 @@ for fill in ('L', 'R'):
     # 对比原来的0和向右向左的最远距离
     best = max(best, max_right - max_left + 1)
 print(best)
-# 通过
 
 # LQ聚合
-# n = int(input())
-# s = list(input().strip())
-# # 统计初始 LQ 聚合数，以及每个位置右边的 Q 数量
-# # 这里先把?统一看成Q处理
-# countL = 0
-# ans = 0
-# # 计算L，按左侧L的数量累加ans
-# for r in s:
-#     if r == 'L':
-#         countL += 1
-#     elif r == 'Q' or r == '?':
-#         ans += countL   
-# # 先算Q与?和的值
-# rightQ = s.count('Q') + s.count('?')
-# # 初始化目标最值
-# max_ans = ans
-# countL = 0  
-# # 重置，再次扫描
-# for i in range(n):
-#     ch = s[i]
-#     if ch == 'L':
-#         countL += 1
-#     elif ch == 'Q':
-#         # 算完后丢到左边,右边Q-1
-#         rightQ -= 1
-#     else:  
-#         # ch == '?',把原来看成Q改成看成L再算
-#         # 算完丢左边,左边L+1
-#         rightQ -= 1
-#         # 原来作为 Q ，它和左边 cntL 个 L 配对了 cntL 次
-#         # 改成 L 后，它和右边 rightQ 个 Q 配对 rightQ 次
-#         ans = ans - countL + rightQ
-#         countL += 1
-#         if ans > max_ans:
-#             # 更大的结果来更新最值
-#             max_ans = ans
-# print(max_ans)
-# 通过
+n = int(input())
+s = list(input().strip())
+# 统计初始 LQ 聚合数，以及每个位置右边的 Q 数量
+# 这里先把?统一看成Q处理
+countL = 0
+ans = 0
+# 计算L，按左侧L的数量累加ans
+for r in s:
+    if r == 'L':
+        countL += 1
+    elif r == 'Q' or r == '?':
+        ans += countL   
+# 先算Q与?和的值
+rightQ = s.count('Q') + s.count('?')
+# 初始化目标最值
+max_ans = ans
+countL = 0  
+# 重置，再次扫描
+for i in range(n):
+    ch = s[i]
+    if ch == 'L':
+        countL += 1
+    elif ch == 'Q':
+        # 算完后丢到左边,右边Q-1
+        rightQ -= 1
+    else:  
+        # ch == '?',把原来看成Q改成看成L再算
+        # 算完丢左边,左边L+1
+        rightQ -= 1
+        # 原来作为 Q ，它和左边 cntL 个 L 配对了 cntL 次
+        # 改成 L 后，它和右边 rightQ 个 Q 配对 rightQ 次
+        ans = ans - countL + rightQ
+        countL += 1
+        if ans > max_ans:
+            # 更大的结果来更新最值
+            max_ans = ans
+print(max_ans)
 
 # 贪心: 最大比例(难)
 # ps:本题高难，建议认真思考后再尝试手写。
@@ -164,3 +162,17 @@ print(best)
 #     print(str(numerator) + "/" + str(denominator))
 
 # solve()
+
+# 贪心求和: 金币
+k = int(input())
+n = 0
+for i in range(k, 0, -1):
+    if (i*(i+1)//2) <= k:
+        n = i
+        break
+ans = n * (n + 1) * (2 * n + 1) // 6 
+remain = k - n * (n + 1) // 2
+ans += remain * (n + 1)
+print(ans)
+
+
