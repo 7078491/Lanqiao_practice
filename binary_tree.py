@@ -1,0 +1,69 @@
+""" 
+二叉树: 
+满二叉树或完全二叉树满足:
+    设一棵完全二叉树有k个节点,且root = 1
+        1. 对 p > 1: 父节点为 p / 2.
+        2.  若 2 * p > k,p没有孩子;
+            当 2 * p + 1 > k 时没有右孩子.
+        3. 若节点p有孩子: 左孩子为2*p, 右孩子为2*p+1
+有 先序遍历，中序遍历，后序遍历 三种遍历方式
+"""
+
+
+N = 100
+# 定义二叉树结构体
+class Node:
+    def __init__(self):
+        self.v = ''
+        self.ls = 0
+        self.rs = 0
+tree = [Node() for _ in range(N)]
+
+def print_tree(u):
+    if u:
+        # 依次打印节点u, 搜索左右孩子
+        print(tree[u].v, end = '')
+        print_tree(tree[u].ls)
+        print_tree(tree[u].rs)
+
+tree[5].v, tree[5].ls, tree[5].rs = 'A', 7, 3
+tree[7].v, tree[7].ls, tree[7].rs = 'B', 2, 0
+tree[3].v, tree[3].ls, tree[3].rs = 'C', 9, 6
+tree[2].v = 'D' 
+tree[9].v = 'E'
+tree[6].v = 'F' 
+root = 5
+print_tree(root)
+print()
+
+# 子树的大小 lanqiaoOJ 3526
+"""
+有n个节点完全m叉树 
+求节点k的子树的节点数.
+以节点k为根子树数: n - k * m + m
+三种情况.
+对节点k: 最左孩子编号(k-1)*m + 2
+        如果是满的, 最右孩子编号k*m + 1
+1. 节点k在最底层
+2. 节点k不在最底层且k左右孩子都有
+3. 节点k不在最底层,只有左孩子
+"""
+t = int(input())
+for _ in range(t):
+    n, m, k = map(int, input().split())
+    ans = 1 # 点k本身
+    ls, rs = k, k # 从k开始 找左右孩子
+    while True:
+        # 本层的最左和最右
+        ls = (ls - 1) * m + 2
+        rs = rs * m + 1
+        if ls > n:
+            # 情况1.找到底了
+            break
+        if rs >= n:
+            # 情况3.孩子不满, 加上需要加的数
+            ans += n - ls + 1
+            break
+        # 本层全满.
+        ans += rs - ls + 1
+    print(ans)
