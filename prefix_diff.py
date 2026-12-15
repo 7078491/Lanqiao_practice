@@ -187,7 +187,18 @@ main()
 
 # =================== 差分 ==========================
 # 一维差分递推公式: diff[i] = An[i] - An[i-1]
-
+n, m = map(int, input().split())
+An = [0] + list(map(int, input().split()))
+diff = [0] * (n+2)
+for _ in range(m):
+    l, r, d = map(int, input().split())
+    diff[l] += d
+    diff[r+1] -= d
+cur = 0
+for i in range(1, n+1):
+    cur += diff[i]
+    An[i] += cur
+print(*An[1:])
 # 一维差分典例: 重新排序
 # 对m个查询统一处理. 用cnt[i]记录a[i]被查询次数
 # a[i]的贡献为 cnt[i] * a[i]. 
