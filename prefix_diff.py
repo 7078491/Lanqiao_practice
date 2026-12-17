@@ -253,7 +253,32 @@ for i in range(1, n+1):
         res.append(cur)
 print(*res)
 
-# 差分: 区间更新
+# 一维差分: 商品库存管理
+n, m = map(int, input().split())
+diff = [0] * (n+2)
+cnt = [0] * (n+1)
+region = []
+for _ in range(m):
+    L, R = map(int, input().split())
+    region.append((L, R))
+    diff[L] += 1
+    diff[R+1] -= 1
+cur = 0
+for i in range(1, n+1):
+    cur += diff[i]
+    cnt[i] = cur
+base = 0
+pre = [0] * (n+1)
+for i in range(1, n+1):
+    if cnt[i] == 0:
+        base += 1
+    pre[i] = pre[i-1] + (1 if cnt[i] == 1 else 0)
+for L, R in region:
+    ans = base + pre[R] - pre[L-1]
+    print(ans)
+
+
+# 一维差分: 区间更新
 out = []
 while True:
     try:
