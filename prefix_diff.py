@@ -141,12 +141,8 @@ def solve():
         total_sum += times * x
     print(total_sum)
 
-# 二维前缀和: 含有k个0的子方阵数
-n, m, k = map(int, input().split())
-# 找出nxm矩阵中恰好有k个0的子方阵数
-l = min(n, m)
-Anxm = [([0] + list(map(int, input().split())) for _ in range(n))]
-ans = 0
+# 二维前缀和: 典
+
 
 # 二维前缀和: ROG
 def main():
@@ -239,6 +235,7 @@ An = [0] + list(map(int, input().split()))
 # 哨兵 An[0] = 0, diff[1] = a[1] 天然成立
 diff = [0] * (n+2)
 for i in range(1, n+1):
+    # 差分数组初始化
     diff[i] = An[i] - An[i-1]
 for _ in range(q):
     l, r, x = map(int, input().split())
@@ -287,6 +284,11 @@ while True:
 print('\n'.join(out))
 
 # 二维差分递推公式: diff[i][j] = An[i][j] - An[i-1][j] - An[i][j-1] + An[i-1][j-1]
+# 二维区间修改: 设左下右上对应(x1,y1)(x2,y2),区间修改为:
+# diff[x1][y1] += d
+# diff[x1][y2+1] -= d
+# diff[x2+1][y1] -= d
+# diff[x2+1][y2+1] += d 
 
 # 二维差分: 棋盘 lanqiaoOJ 3533
 n, m = map(int, input().split())
@@ -322,3 +324,30 @@ for i in range(1, n+1):
         diff[i][j] ^= diff[i-1][j] ^ diff[i][j-1] ^ diff[i-1][j-1]
         print(diff[i][j], end="")
     print() # 每行结束换行
+
+# 二维差分
+n, m, q = map(int, input().split())
+diff = [[0 for _ in range(m+2)] for _ in range(n+2)]
+# 维护一个足够大的矩阵存结果. row读矩阵每列,依次存入
+A = [[0 for _ in range(m+2)] for _ in range(n+2)]
+for i in range(1, n+1):
+    row = list(map(int, input().split()))
+    for j in range(1, m+1):
+        A[i][j] = row[j-1]
+for i in range(1, n+1):
+    for j in range(1, m+1):
+        diff[i][j] = A[i-1][j-1] - A[i-1][j] - A[i][j-1] + A[i][j]
+
+for i in range(q):
+    x1, y1, x2, y2, d = map(int, input().split())
+    diff[x1][y1] += d
+    diff[x1][y2+1] -= d
+    diff[x2+1][y1] -= d
+    diff[x2+1][y2+1] += d 
+for i in range(1, n+1):
+    for j in range(1, m+1):
+        # 二维前缀和还原公式
+        A[i][j] = diff[i][j] + A[i-1][j] + A[i][j-1] - A[i-1][j-1]
+# 输出有效范围
+for i in range(1, n+1):
+    print(*A[i][1:m+1])
