@@ -277,6 +277,19 @@ for L, R in region:
     ans = base + pre[R] - pre[L-1]
     print(ans)
 
+# 一维差分: 劳动植树
+n, m = map(int, input().split())
+diff = [0] * (n+2)
+An = [0] * (n+1)
+for _ in range(m):
+    l, r = map(int, input().split())
+    diff[l] += 1
+    diff[r+1] -= 1
+cur = 0
+for i in range(1, n+1):
+    cur += diff[i]
+    An[i] += cur
+print(*An[1:n+1])
 
 # 一维差分: 区间更新
 out = []
