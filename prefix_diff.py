@@ -321,6 +321,71 @@ while True:
 
 print('\n'.join(out))
 
+# 小明的秘制胶囊
+n, k = map(int, input().split())
+diff = [0] * (n+2)
+# n : 糖数 k: 特效胶囊时间
+events = []
+for _ in range(n):
+    # 时刻t. 与含糖量v 持有糖分每秒-1,同时可以吸收1糖分
+    t, v = map(int, input().split())
+    events.append((t, 1))
+    events.append((t + v, -1))
+
+events.sort()
+points = []
+i = 0
+cur = 0
+while i < len(events):
+    time = events[i][0]
+    delta = 0
+    while i < len(events) and events[i][0] == time:
+        delta += events[i][1]
+        i += 1
+    cur += delta
+    points.append((time, cur))
+# 构建有效段 [start, end) 高度 height
+segs = []
+for j in range((len(points))):
+    start = points[j][0]
+    height = points[j][1]
+    if j + 1 < len(points):
+        end = points[j+1][0]
+        if height > 0:
+            segs.append((start, end, height))
+if not segs:
+    print(0)
+    sys.exit()
+starts = [s for s, e, h in segs]
+ends = [e for s, e, h in segs]
+heights = [h for s, e, h in segs]
+m = len(segs)
+area = [0] * (m+1)
+for i in range(m):
+    area[i+1] = area[i] + heights[i] * (ends[i] - starts[i])
+    # 求每段矩形面积
+import bisect
+def F(x):
+    # 二分查找,求面积积分
+    pos = bisect.bisect_right(starts, x) - 1
+    if pos < 0:
+        return 0
+    if x >= ends[pos]:
+        return area[pos+1]
+    return area[pos] + heights[pos] * (x - starts[pos])
+
+ans = 0
+cand = set()
+# 窗口生成，加入段起点和对应终点-k
+for s, e, h in segs:
+    cand.add(s)
+    cand.add(e - k)
+for L in cand:
+    w = F(L + k) - F(L)
+    if w > ans:
+        ans = w
+print(ans)
+
 # 二维差分递推公式: diff[i][j] = An[i][j] - An[i-1][j] - An[i][j-1] + An[i-1][j-1]
 # 二维区间修改: 设左下右上对应(x1,y1)(x2,y2),区间修改为:
 # diff[x1][y1] += d
