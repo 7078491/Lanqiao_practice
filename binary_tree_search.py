@@ -104,3 +104,15 @@ def binary_search(Pn, x):
             r = mid - 1
     return -1
 
+# 二分求m次方根
+n, m = map(int, input().split())
+l = 0.0
+r = float(n)
+for i in range(100):
+    # 100次二分精度足够高.保留7位小数
+    mid = (l + r) / 2
+    if mid ** m < n:
+        l = mid
+    else:
+        r = mid
+print(f"{l:.7f}")
