@@ -1,4 +1,53 @@
 "思维训练"
+# 枚举: 数矩形
+n = int(input())
+Pn = []
+for _ in range(n):
+    x, y = map(int, input().split())
+    Pn.append((x, y))
+from collections import defaultdict
+groups = defaultdict(list)
+for i in range(n):
+    x1, y1 = Pn[i]
+    for j in range(i+1, n):
+        x2, y2 = Pn[j]
+        key = (x1+x2, y1+y2, (x1-x2)**2 + (y1-y2)**2)
+        groups[key].append((x1, y1, x2, y2))
+ans = 0
+for key, pairs in groups.items():
+    k = len(pairs)
+    if k < 2:
+        continue
+    for a in range(k):
+        x1, y1, x2, y2 = pairs[a]
+        dx1, dy1 = x2-x1, y2-y1
+        for b in range(a+1, k):
+            x3, y3, x4, y4 = pairs[b]
+            dx2, dy2 = x4-x3, y4-y3
+            area = abs(dx1 * dy2 - dy1 * dx2) // 2
+            # 叉积求矩形面积
+            if area > ans:
+                ans = area
+print(ans)
+
+def gcd(a, b):
+    # 更相减损函数求最大公约数
+    while b:
+        a, b = b, a % b
+    return a
+def factorize(x):
+    # 质因数分解函数，返回{质数：指数}
+    res = {}
+    d = 2
+    while d*d <= x:
+        while x % d == 0:
+            res[d] = res.get(d, 0) + 1
+            x //= d
+        d += 1
+    if x > 1:
+        res[x] = res.get(x, 0) + 1
+    return res
+
 # 思维题：方阵螺旋编号
 n, i, j = map(int, input().split())
 # 思路： 对边长为n的方阵,右上为n,右下为2n-1,左下为3n-2.
