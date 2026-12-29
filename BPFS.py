@@ -576,7 +576,7 @@ def solve():
             # 读取到文件末尾时退出循环
             break
 
-# BFS: 逃离混境之地
+# BFS: 逃离混境之地1
 import sys
 from collections import deque
 data = sys.stdin.read().split()
@@ -672,15 +672,53 @@ if res == inf:
 else:
     print(res)
     
+# BFS: 混境之地2,磁场
+from collections import deque
+n, m = map(int, input().split())
+x1, y1, x2, y2 = map(int, input().split())
+mag_field = [list(input().strip()) for _ in range(n)]
+x1 -= 1
+y1 -= 1
+x2 -= 1
+y2 -= 1
+def magnetic_bfs(n, m, mag_field):
+    if x1 == x2 and y1 == y2:
+        return "Yes"
+    dirs = ((-1, 0), (1, 0), (0, -1), (0, 1))
+    loop = {'A': 'B', 'B': 'C', 'C': 'D', 'D': 'A'}
+    q = deque()
+    state = mag_field[x1][y1]
+    visited = {(x1, y1)}
+    q.append((x1, y1, state))
+    while q:
+        x, y, cur = q.popleft()
+        for dx, dy in dirs:
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < n and 0 <= ny < m):
+                # 越界
+                continue
+            if (nx, ny) in visited:
+                # 已访问
+                continue
+            if loop[cur] != mag_field[nx][ny]:
+                # 不符合磁场要求
+                continue
+            if nx == x2 and ny == y2:
+                return "Yes"
+            visited.add((nx, ny))
+            q.append((nx, ny, loop[cur]))
+    return "No"
+print(magnetic_bfs(n, m, mag_field))
+
 # 多源BFS: 警察局问题
 n, k = map(int, input().split())
 Pn = list(map(int, input().split()))
 # 为了保留最少的边，按距离从警局向外扩展
 #     将所有的警察局入队，标记它们已访问。
-#     开始 BFS，每次取出一个点 uu，向相邻的未访问点 vv 扩展。
-#     关键规则：如果点 vv 未被访问，我们就把它标记为访问，并且保留 uu 和 vv 之间的这条边（相当于 vv 认了 uu 做爹，连向了警察局）。
+#     开始 BFS，每次取出一个点 u，向相邻的未访问点 v 扩展。
+#     关键规则：如果点 v 未被访问，我们就把它标记为访问，并且保留 u 和 v 之间的这条边（相当于 v 认了 u 做爹，连向了警察局）。
 #     BFS 结束后，被保留的边就是我们需要的“最少保留边”。
-#     答案 = n−1−保留的边数n−1−保留的边数。
+#     答案 = n−1−保留的边数。
 from collections import deque
 # 无向图邻接表
 adj = [[] for _ in range(n + 1)]
@@ -710,6 +748,198 @@ def police_bfs(Pn):
     return ans
 print(police_bfs(Pn))
 
+# BFS: 环岛计数
+from collections import deque
+def island_bfs(land, m, n):
+    # 如果有环状岛，那么外层的海水是连通的
+    q = deque()
+    visited = [[False] * n for _ in range(m)]
+    dirs = ((-1,0), (1,0), (0,-1), (0,1), (-1,-1), (-1,1), (1,-1), (1,1))
+    for i in range(m):
+        for j in range(n):
+            if (i == 0 or i == m - 1 or j == 0 or j == n - 1) and land[i][j] == 0:
+                # 外层未访问海水，入队
+                q.append((i, j))
+                visited[i][j] = True
+    # 海水BFS
+    while q:
+        x, y = q.popleft()
+        for dx, dy in dirs:
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < m and 0 <= ny < n:
+                if not visited[nx][ny] and land[nx][ny] == 0:
+                    visited[nx][ny] = True
+                    q.append((nx, ny))
+    ans = 0
+    def land_bfs(sx, sy):
+        # 岛屿统计
+        lq = deque()
+        lq.append((sx, sy))
+        visited[sx][sy] = True
+        while lq:
+            x, y = lq.popleft()
+            for dx, dy in dirs:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < m and 0 <= ny < n:
+                    # 连通陆地标记
+                    if not visited[nx][ny] and land[nx][ny] == 1:
+                        visited[nx][ny] = True
+                        lq.append((nx, ny))
+    for i in range(m):
+        for j in range(n):
+            if not visited[i][j] and land[i][j] == 0:
+                wq = deque()
+                wq.append((i, j))
+                visited[i][j] = True
+                has_land = False
+                while wq:
+                    x, y = wq.popleft()
+                    for dx, dy in dirs:
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < m and 0 <= ny < n:
+                            if not visited[nx][ny]:
+                                if land[nx][ny] == 0:
+                                    visited[nx][ny] = True
+                                    wq.append((nx, ny))
+                                elif land[nx][ny] == 1:
+                                    has_land = True
+                                    land_bfs(nx, ny)
+                if has_land:
+                    ans += 1
+    for i in range(m):
+        for j in range(n):
+            if not visited[i][j] and land[i][j] == 1:
+                ans += 1
+                land_bfs(i, j)
+    return ans
+    
+t = int(input())
+for _ in range(t):
+    m, n = map(int, input().split())
+    land = []
+    for _ in range(m):
+        land.append([int(ch) for ch in input().strip() if ch in '01'])
+    print(island_bfs(land, m, n))
+            
+import sys
+from collections import deque
+def solve():
+    # 1. 防错读入，忽略空行
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return
+    t = int(input_data[0])
+    idx = 1
+    for _ in range(t):
+        m = int(input_data[idx])
+        n = int(input_data[idx + 1])
+        idx += 2
+
+        # 2. 建立 (m, n < 50) 52x52 带外圈哨兵的矩阵
+        lst = [[0] * 52 for _ in range(52)]
+        for i in range(m):
+            tmp = input_data[idx]
+            idx += 1
+            for j in range(n):
+                lst[i + 1][j + 1] = int(tmp[j])
+
+        # 3. 海水 BFS（8 方向渗透）
+        q = deque([(0, 0)])
+        lst[0][0] = 2  # 标记外海为 2
+
+        dirs_8 = ((-1,0), (1,0), (0,-1), (0,1), (-1,-1), (-1,1), (1,-1), (1,1))
+        while q:
+            x, y = q.popleft()
+            for dx, dy in dirs_8:
+                nx, ny = x + dx, y + dy
+                # 注意：矩阵边界是 0~51
+                if 0 <= nx <= 51 and 0 <= ny <= 51 and lst[nx][ny] == 0:
+                    lst[nx][ny] = 2  # 染色为外海
+                    q.append((nx, ny))
+
+        # 4. 陆地 BFS（4 方向连通判定）
+        ans = 0
+        dirs_4 = ((-1,0), (1,0), (0,-1), (0,1))
+        
+        for row in range(52):
+            for col in range(52):
+                # 如果当前是陆地 1，且它的上下左右有任何一个方向是外海 2
+                if lst[row][col] == 1:
+                    # 判断是否接触外海（isok 逻辑）
+                    if (lst[row-1][col] == 2 or lst[row+1][col] == 2 or 
+                        lst[row][col-1] == 2 or lst[row][col+1] == 2):
+                        
+                        ans += 1
+                        lq = deque([(row, col)])
+                        lst[row][col] = 3  # 标记为已访问的陆地
+                        
+                        # 把整个主岛（包括包围的子岛屿）全部炸平
+                        while lq:
+                            x, y = lq.popleft()
+                            for dx, dy in dirs_4:
+                                nx, ny = x + dx, y + dy
+                                if 0 <= nx <= 51 and 0 <= ny <= 51 and lst[nx][ny] == 1:
+                                    lst[nx][ny] = 3
+                                    lq.append((nx, ny))
+                                    
+        print(ans)
+
+    
+import sys
+sys.setrecursionlimit(10000000)
+# 请在此输入您的代码
+
+def dfs_sea(i,j):# 遍历外海
+    if not 0<=i<=51 or not 0<=j<=51 or lst[i][j] != 0:return
+
+    lst[i][j]=2 # 给外海染上2的颜色
+    # 外海蔓延八个方向遍历
+    dfs_sea(i+1,j)
+    dfs_sea(i-1,j)
+    dfs_sea(i,j+1)
+    dfs_sea(i,j-1)
+    dfs_sea(i-1,j+1)
+    dfs_sea(i-1,j-1)
+    dfs_sea(i+1,j+1)
+    dfs_sea(i+1,j-1)
+
+def dfs_land(i,j): # 陆地
+    if not 0<=i<=51 or not 0<=j<=51 or lst[i][j] != 1:return
+
+    lst[i][j]=3
+    dfs_land(i+1,j)
+    dfs_land(i-1,j)
+    dfs_land(i,j+1)
+    dfs_land(i,j-1)
+
+
+def isok(row,col):
+    if lst[row-1][col]==2:return True
+    if lst[row+1][col]==2:return True
+    if lst[row][col+1]==2:return True
+    if lst[row][col-1]==2:return True
+    return False
+
+t = int(input()) # t组测试数据
+for i in range(t):
+    m,n = map(int, input().split())
+    # m和n的数据都在1-50的范围内，直接生成一个0,1,2,3，...，51 的数组
+    lst = [[0]*52 for i in range(52)]
+    # 输入数据
+    for i in range(m): 
+        tmp = input()
+        for j in range(n):
+            lst[i+1][j+1] = int(tmp[j])
+
+    dfs_sea(0,0) # 给外海染色
+    ans = 0
+    for row in range(52):
+        for col in range(52):
+            if lst[row][col]==1 and isok(row,col):
+                dfs_land(row,col)
+                ans += 1
+    print(ans)
+                
 # ===================分界线==================================
 import sys
 input = sys.stdin.read
