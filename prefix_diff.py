@@ -18,6 +18,21 @@ def pre_suf_mul():
         ans[i] = pre_mul[i-1] * suf_mul[i+1]
     print(*ans[1:n+1])    
 
+# 两两之积求和
+n = int(input())
+An = [0] + list(map(int, input().split()))
+S = 0
+s1 = sum(Ai for Ai in An[1:])
+s2 = sum(Ai * Ai for Ai in An[1:])
+# 法一：求和公式 S = Ai和平方 - Ai平方和 // 2
+S = (s1 * s1 - s2) // 2
+# 法二：前缀和循环
+suffix = 0
+for i in range(n, 0, -1):
+    S += An[i] * suffix
+    suffix += An[i]
+print(S)
+
 # 前缀和: 树木维护
 n, m = map(int, input().split())
 # 树有n棵 查询m个
