@@ -60,4 +60,60 @@ else:
     print("NO")
 print(*An[1:n+1])
 
+# 并查集: 洛谷P111,公路修复
+def find_set(x, s):
+    if s[x] != x:
+        # 路径压缩优化查询
+        s[x] = find_set(s[x], s)
+    return s[x]
+def main():
+    n, m = map(int, input().split())
+    s = [i for i in range(n+1)]
+    e = []
+    for _ in range(m):
+        x, y, t = map(int, input().split())
+        e.append((x, y, t))
+    e.sort(key = lambda x: x[2])
+    ans = num = 0 
+    # 最早通车时间与已通车的村庄数
+    for i in range(m):
+        x = find_set(e[i][0], s)
+        y = find_set(e[i][1], s)
+        if x == y:
+            continue
+        s[x] = y # 并查集合并
+        num += 1
+        ans = max(ans, e[i][2])
+    if num != n-1:
+        # 没全部通车
+        print("-1")
+    else:
+        print(ans)
+if __name__ == "__main__":
+    main()
+
+# 并查集: 合根植物
+m, n = map(int, input().split())
+k = int(input())
+total = m * n
+parent = list(range(total + 1))
+
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        # 路径压缩
+        x = parent[x]
+    return x
+
+for _ in range(k):
+    a, b = map(int, input().split())
+    ra = find(a)
+    rb = find(b)
+    if ra != rb:
+        parent[ra] = rb
+cnt = 0
+for i in range(1, total+1):
+    if find(i) == i:
+        cnt += 1
+print(cnt)
 
