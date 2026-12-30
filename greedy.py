@@ -175,4 +175,70 @@ remain = k - n * (n + 1) // 2
 ans += remain * (n + 1)
 print(ans)
 
+# 贪心x优先队列
+# 洛谷: Battle of Arrays(数组战争)
+import heapq
+t = int(input())
+out = []
+for i in range(t):  
+    n, m = map(int, input().split())
+    An = list(map(int, input().split()))
+    Bm = list(map(int, input().split()))
+    # 用大顶堆维护双方当前最大值;Python 默认小顶堆，存负数
+    ha = [-x for x in An]
+    hb = [-y for y in Bm]
+    heapq.heapify(ha)
+    heapq.heapify(hb)
+    turn = 0 # 0: Alice 行动, 1: Bob 行动
+    while ha and hb:
+        if turn == 0:
+            # 模拟: x为A组取出的最大值, y为B组最大并从队列弹出
+            x = -ha[0]
+            y = -heapq.heappop(hb)
+            if x < y:
+                # 削减，否则不再加入队列.
+                heapq.heappush(hb, -(y-x))
+            turn = 1
+        else:
+            x = -hb[0]
+            y = -heapq.heappop(ha)
+            if x < y:
+                heapq.heappush(ha, -(y-x))
+            turn = 0
+    out.append("Alice" if hb == [] and ha != [] else "Bob")
+    print(out[i])
 
+# 贪心x博弈: 猫石分配
+# 读 n, k, s。
+# 找出所有全0连续段长度 L_i。
+# 总次数 = Σ floor(L_i / k)。
+# Tomori从全0拿的次数 = (总次数 + 1) / 2（向上取整）。
+# 剩余石头 = n - 总次数 * k。
+# Tomori后续拿的次数 = 剩余石头 / k（向下取整）。
+# Tomori总拿 = (Tomori从全0次数 + Tomori后续次数) * k。
+# 输出。
+import sys
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    k = int(data[1])
+    s = data[2]
+    total_times = 0
+    i = 0
+    while i < n:
+        if s[i] == '0':
+            j = i
+            while j < n and s[j] == '0':
+                j += 1
+            length = j - i
+            total_times += length // k
+            i = j
+        else:
+            i += 1
+    tomori_zero = (total_times + 1) // 2
+    remain = n - total_times * k
+    tomori_later = remain // k
+    ans = (tomori_zero + tomori_later) * k
+    print(ans)
+if __name__ == "__main__":
+    main()
