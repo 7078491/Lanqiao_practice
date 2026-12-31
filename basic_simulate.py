@@ -206,3 +206,22 @@ for _ in range(n):
     # 变换每次执行完毕更新用于处理的原串，方便再次变换
     s = result
 print(s)
+
+# 暴力：反倍数
+n = int(input())
+a, b, c = map(int, input().split())
+
+def anti_multiple(a, b, c, num):
+    if num % a == 0:
+        return 0
+    if num % b == 0:
+        return 0
+    if num % c == 0:
+        return 0
+    return 1
+
+cnt = 0
+for i in range(1, n+1):
+    if anti_multiple(a, b, c, i):
+        cnt += 1
+print(cnt)
