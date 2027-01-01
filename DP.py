@@ -754,3 +754,61 @@ for i in range(0, 31):
     # 单独看得分70的方案数累加
     ans += dp[i][7]
 print(ans)
+
+# DPxBDFS: 垒骰子
+# 预定义对面映射
+digmap = {1:4, 2:5, 3:6, 4:1, 5:2, 6:3}
+MOD = 10 ** 9 + 7
+def mat_mul(A, B):
+    # 6x6方阵相乘 取模
+    n = len(A)
+    C = [[0] * n for _ in range(n)]
+    for i in range(n):
+        for k in range(n):
+            if A[i][k] == 0:
+                continue
+            aik = A[i][k]
+            for j in range(n):
+                C[i][j] = (C[i][j] + aik * B[k][j]) % MOD
+    return C
+def mat_pow(M, e):
+    # 矩阵快速幂. 返回矩阵M^e的结果. E为构造的单位矩阵
+    n = len(M)
+    E = [[1 if i == j else 0 for i in range(n)] for j in range(n)]
+    while e > 0:
+        # 下面有&()和>>(右移)运算
+        if e & 1:
+            E = mat_mul(E, M)
+        M = mat_mul(M, M)
+        e >>= 1
+    return E
+
+n, m = map(int, input().split())
+forbid = set()
+for i in range(m):
+    a, b = map(int, input().split())
+    forbid.add((a, b))
+    forbid.add((b, a))
+# 构造转移6x6矩阵 M
+M = [[0] * 6 for _ in range(6)]
+for i in range(1, 7):
+    # 模拟顶面数字 i, 映射得到底面. 再找下一个作顶的 j
+    under = digmap[i]
+    for j in range(1, 7):
+        if (under, j) not in forbid:
+            M[i-1][j-1] = 1
+# 初始向量 v：第一个骰子顶面 1..6 各 1 种
+# 总顶面序列数 = sum over (v^T * M^(n-1) * 1)
+# 等价于：先算 M^(n-1)，然后 sum_{i,j} (M^(n-1))[i][j]
+# 因为 v 是全 1，1 也是全 1。
+if n == 1:
+    total_top = 6
+else:
+    P = mat_pow(M, n - 1)
+    total_top = 0
+    for i in range(6):
+        for j in range(6):
+            total_top = (total_top + P[i][j]) % MOD
+# x 4^n. pow为内置函数，直接调用
+ans = total_top * pow(4, n, MOD) % MOD
+print(ans)
