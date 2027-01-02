@@ -225,3 +225,14 @@ for i in range(1, n+1):
     if anti_multiple(a, b, c, i):
         cnt += 1
 print(cnt)
+
+# 模拟: 饮料换购
+n = int(input())
+# 每瓶饮料生成一个盖子,三个盖子换一瓶饮料
+cnt = n
+caps = n
+while caps >= 3:
+    pre = caps // 3
+    cnt += pre
+    caps = caps % 3 + pre
+print(cnt)
